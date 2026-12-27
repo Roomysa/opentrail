@@ -1,5 +1,8 @@
+import asyncio
+
 from fastapi import FastAPI
 
+from sources.github import check_github
 from sources.gravatar import check_gravatar
 
 app = FastAPI(title="OpenTrail")
@@ -12,5 +15,8 @@ def home():
 
 @app.get("/check")
 async def check(email: str):
-    gravatar = await check_gravatar(email)
-    return {"email": email, "results": [gravatar]}
+    results = await asyncio.gather(
+        check_gravatar(email),
+        check_github(email),
+    )
+    return {"email": email, "results": results}
